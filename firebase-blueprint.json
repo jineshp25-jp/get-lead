@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System users and their profile data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "avatar": { "type": "string" },
+        "status": { "type": "string", "enum": ["online", "away", "busy", "offline"] },
+        "role": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["id", "name", "status", "email"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat messages in channels or DMs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "destinationId": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "parentId": { "type": "string" },
+        "reactions": { "type": "array" },
+        "threadCount": { "type": "integer" },
+        "attachments": { "type": "array" }
+      },
+      "required": ["id", "userId", "destinationId", "content", "timestamp"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Chat channels and workspaces",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["public", "private"] },
+        "memberCount": { "type": "integer" },
+        "topic": { "type": "string" },
+        "description": { "type": "string" },
+        "unreadCount": { "type": "integer" },
+        "hasMention": { "type": "boolean" }
+      },
+      "required": ["id", "name", "type"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Pending workspace invitations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "invitedBy": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "expired"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "email", "invitedBy", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Global messages collection"
+    },
+    "/channels/{channelId}": {
+      "schema": "Channel",
+      "description": "Workspace channels"
+    },
+    "/invitations/{invitationId}": {
+      "schema": "Invitation",
+      "description": "Workspace invitations"
+    }
+  }
+}

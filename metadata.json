@@ -1,0 +1,6 @@
+{
+  "name": "Getlead Workspace",
+  "description": "A high-fidelity team collaboration SaaS interface for Getlead, featuring real-time chat, threaded discussions, and advanced workspace management.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}

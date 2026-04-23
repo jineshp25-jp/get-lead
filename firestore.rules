@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'status', 'email']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.status in ['online', 'away', 'busy', 'offline'] &&
+             data.email is string && data.email.size() <= 256;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['id', 'userId', 'destinationId', 'content', 'timestamp']) &&
+             data.userId == request.auth.uid &&
+             data.content is string && data.content.size() <= 10000;
+    }
+
+    match /messages/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidMessage(request.resource.data);
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidMessage(request.resource.data);
+    }
+
+    function isValidChannel(data) {
+      return data.keys().hasAll(['id', 'name', 'type']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.type in ['public', 'private'] &&
+             (data.get('topic', '') is string && data.get('topic', '').size() <= 500) &&
+             (data.get('description', '') is string && data.get('description', '').size() <= 2000);
+    }
+
+    match /channels/{channelId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidChannel(request.resource.data);
+      allow update: if isSignedIn() && isValidChannel(request.resource.data);
+    }
+
+    function isValidInvitation(data) {
+      let keys = data.keys();
+      return keys.hasAll(['id', 'email', 'invitedBy', 'status', 'createdAt']) &&
+             keys.size() == 5 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.invitedBy == request.auth.uid &&
+             data.status == 'pending' &&
+             data.createdAt is string;
+    }
+
+    match /invitations/{invitationId} {
+      allow get: if isSignedIn() && (resource.data.invitedBy == request.auth.uid || resource.data.email == request.auth.token.email);
+      allow list: if isSignedIn() && resource.data.invitedBy == request.auth.uid;
+      allow create: if isSignedIn() && isValidInvitation(request.resource.data);
+    }
+  }
+}
